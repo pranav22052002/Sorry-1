@@ -2,18 +2,88 @@
 <title>Forgive Me</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Fraunces:ital,wght@1,400;1,600&display=swap">
-<link rel="stylesheet" href="style.css">
+<style>
+/* Layout: one centered column. A heart you hold, a few lines, one question, one answer. */
+:root {
+  --bg: #08142b;
+  --bg-glow: #12306b;
+  --rose: #4da3ff;
+  --deep: #0b3d91;
+  --blush: #bfe0ff;
+  --ink: #eef6ff;
+  --muted: #9db8d9;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  background-image: radial-gradient(ellipse at 50% 30%, var(--bg-glow) 0%, var(--bg) 70%);
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px;
+  overflow-x: hidden;
+}
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+main {
+  position: relative; z-index: 2;
+  min-height: 100%;
+  max-width: 460px; margin: 0 auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; text-align: center;
+}
+.eyebrow { font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 {
+  font-family: var(--display); font-style: italic; font-weight: 600;
+  font-size: clamp(2.4rem, 11vw, 3.6rem); line-height: 1.05; margin: 0;
+  text-wrap: balance;
+}
+#c {
+  width: min(78vw, 300px); aspect-ratio: 300 / 280; max-width: 100%;
+  cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; border-radius: 24px;
+}
+#c:focus-visible, button:focus-visible { outline: 2px solid var(--blush); outline-offset: 4px; }
+.hint { color: var(--muted); font-size: 0.95rem; margin: 0; min-height: 1.4em; }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lines li {
+  font-family: var(--display); font-style: italic; font-size: 1.2rem; line-height: 1.35;
+  opacity: 0; transform: translateY(8px); transition: opacity 0.9s ease, transform 0.9s ease;
+  text-wrap: balance;
+}
+.lines li.show { opacity: 1; transform: none; }
+.ask { display: grid; gap: 16px; justify-items: center; margin-top: 6px; }
+.ask p { margin: 0; font-size: 1.05rem; }
+.btns { display: flex; gap: 18px; align-items: center; justify-content: center; min-height: 64px; }
+button {
+  font: 500 1rem var(--body); border: 0; border-radius: 999px; padding: 12px 26px; cursor: pointer;
+  transition: transform 0.25s ease;
+}
+.slide { width: min(300px, 80vw); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 0; touch-action: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(to right, var(--rose) var(--v, 0%), rgba(255,255,255,0.16) var(--v, 0%)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 40px; margin-top: -15px; border-radius: 50%; background: var(--rose); border: 3px solid var(--blush); box-shadow: 0 0 18px rgba(77,163,255,0.6); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.16); }
+input[type=range]::-moz-range-progress { height: 10px; border-radius: 999px; background: var(--rose); }
+input[type=range]::-moz-range-thumb { width: 34px; height: 34px; border-radius: 50%; background: var(--rose); border: 3px solid var(--blush); box-shadow: 0 0 18px rgba(77,163,255,0.6); }
+input[type=range]:focus-visible { outline: 2px solid var(--blush); outline-offset: 4px; border-radius: 999px; }
+.done h2 { font-family: var(--display); font-style: italic; font-weight: 600; font-size: clamp(2rem, 9vw, 2.8rem); margin: 0 0 10px; }
+.done p { margin: 0 0 8px; font-size: 1.1rem; }
+.timer { font-variant-numeric: tabular-nums; font-size: 1.8rem; color: var(--blush); letter-spacing: 0.06em; margin-top: 6px; }
+.small { color: var(--muted); font-size: 0.85rem; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .lines li { transition: none; }
+  button { transition: none; }
+}
+</style>
 
 <canvas id="fx" aria-hidden="true"></canvas>
-<audio id="bgm" src="song.mp3" loop preload="auto"></audio>
-<button id="music" class="music" type="button" aria-pressed="false">Play music</button>
-
-<div id="gate" class="gate">
-  <p class="eyebrow">I have something to say</p>
-  <button id="open" type="button">Tap to open</button>
-  <p class="small">Sound on</p>
-</div>
-
 <main>
   <p class="eyebrow" id="to">For you</p>
   <h1 id="title">I'm sorry.</h1>
@@ -38,16 +108,179 @@
     <p>I love you. I'm with you, always.</p>
     <p class="small">Every second from now, by your side</p>
     <div class="timer" id="timer">00:00</div>
-    <p class="small tap">Tap anywhere to send hearts</p>
+    <p class="small" style="margin-top:14px">Tap anywhere to send hearts</p>
   </div>
 </main>
 
-<!-- Order matters: shared.js first, main.js last. -->
-<script src="shared.js"></script>
-<script src="heart.js"></script>
-<script src="particles.js"></script>
-<script src="music.js"></script>
-<script src="story.js"></script>
-<script src="main.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Optional personal touch: open the page with #her-name to show her name.
+  try {
+    var raw = decodeURIComponent((location.hash || "").slice(1)).replace(/-/g, " ").trim();
+    if (raw) {
+      var nm = raw.replace(/\b\w/g, function (m) { return m.toUpperCase(); });
+      document.getElementById("to").textContent = "For " + nm;
+      document.getElementById("title").textContent = "I'm sorry, " + nm + ".";
+    }
+  } catch (e) {}
+
+  function heartPath(ctx, cx, cy, s) {
+    ctx.beginPath();
+    for (var i = 0; i <= 100; i++) {
+      var t = (i / 100) * Math.PI * 2;
+      var px = 16 * Math.pow(Math.sin(t), 3);
+      var py = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      if (i) ctx.lineTo(cx + px * s, cy + py * s); else ctx.moveTo(cx + px * s, cy + py * s);
+    }
+    ctx.closePath();
+  }
+
+  /* ---------- the big heart ---------- */
+  var c = document.getElementById("c"), x = c.getContext("2d"), W = 300, H = 280;
+  function fit() {
+    var d = Math.min(window.devicePixelRatio || 1, 2), r = c.getBoundingClientRect();
+    W = r.width; H = r.height;
+    c.width = Math.round(W * d); c.height = Math.round(H * d);
+    x.setTransform(d, 0, 0, d, 0, 0);
+  }
+
+  var holding = false, p = 0, locked = false, last = performance.now();
+
+  function drawHeart(now) {
+    var dt = Math.min((now - last) / 1000, 0.05); last = now;
+    if (!locked) {
+      p += holding ? dt / 2.2 : -dt / 1.2;
+      p = Math.max(0, Math.min(1, p));
+      if (p >= 1) { locked = true; reveal(); }
+    }
+    var beat = locked ? 1.04 : 1 + (reduce ? 0 : (0.03 + 0.05 * p) * Math.sin((now / 1000) * (3 + 5 * p)));
+    var s = Math.min(W / 38, H / 36) * beat;
+    var cx = W / 2, cy = H / 2 - 2.5 * s;
+    x.clearRect(0, 0, W, H);
+
+    x.save();
+    heartPath(x, cx, cy, s);
+    x.fillStyle = "rgba(77,163,255,0.12)";
+    x.fill();
+    x.clip();
+    var top = cy - 12 * s, bottom = cy + 17 * s, level = bottom - (locked ? 1 : p) * (bottom - top);
+    var g = x.createLinearGradient(0, top, 0, bottom);
+    g.addColorStop(0, "#7cc0ff"); g.addColorStop(1, "#0b3d91");
+    x.fillStyle = g;
+    x.fillRect(0, level, W, bottom - level + 2);
+    x.restore();
+
+    x.save();
+    x.shadowColor = "rgba(77,163,255," + (0.35 + 0.5 * p) + ")";
+    x.shadowBlur = 14 + 22 * p;
+    heartPath(x, cx, cy, s);
+    x.lineWidth = 2.5; x.strokeStyle = "#8fc9ff"; x.stroke();
+    x.restore();
+
+    requestAnimationFrame(drawHeart);
+  }
+
+  function down(e) { if (!locked) { holding = true; } if (e && e.preventDefault && e.type === "pointerdown") e.preventDefault(); }
+  function up() { holding = false; }
+  c.addEventListener("pointerdown", down);
+  window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", up);
+  c.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  c.addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); holding = true; } });
+  c.addEventListener("keyup", function (e) { if (e.key === " " || e.key === "Enter") holding = false; });
+
+  /* ---------- particles (ambient + burst + confetti) ---------- */
+  var fx = document.getElementById("fx"), f = fx.getContext("2d"), FW = 0, FH = 0, parts = [];
+  function fitFx() {
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    FW = window.innerWidth; FH = window.innerHeight;
+    fx.width = Math.round(FW * d); fx.height = Math.round(FH * d);
+    f.setTransform(d, 0, 0, d, 0, 0);
+  }
+  var cols = ["#4da3ff", "#8fc9ff", "#bfe0ff", "#2f80ed", "#6bb6ff"];
+  function add(o) { parts.push(o); }
+  function ambient() {
+    if (reduce) return;
+    add({ x: Math.random() * FW, y: FH + 20, vx: (Math.random() - 0.5) * 14, vy: -(18 + Math.random() * 26), g: 0,
+      s: 0.25 + Math.random() * 0.35, a: 0.28, life: 0, max: 14, col: cols[(Math.random() * cols.length) | 0], fade: true });
+  }
+  function burst(ox, oy, n, power, up) {
+    for (var i = 0; i < n; i++) {
+      var ang = up ? -Math.PI / 2 + (Math.random() - 0.5) * 1.6 : Math.random() * Math.PI * 2;
+      var sp = power * (0.4 + Math.random() * 0.8);
+      add({ x: ox, y: oy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, g: 220,
+        s: 0.3 + Math.random() * 0.5, a: 1, life: 0, max: 2.2 + Math.random() * 1.2, col: cols[(Math.random() * cols.length) | 0] });
+    }
+  }
+  var lastFx = performance.now(), amb = 0;
+  function tickFx(now) {
+    var dt = Math.min((now - lastFx) / 1000, 0.05); lastFx = now;
+    amb += dt; if (amb > 0.7) { amb = 0; ambient(); }
+    f.clearRect(0, 0, FW, FH);
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var q = parts[i];
+      q.life += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+      var k = q.life / q.max;
+      if (k >= 1 || q.y < -30 || q.y > FH + 60) { parts.splice(i, 1); continue; }
+      f.globalAlpha = q.fade ? q.a * Math.sin(Math.PI * k) : q.a * (1 - k);
+      f.fillStyle = q.col;
+      heartPath(f, q.x, q.y, q.s * 6);
+      f.fill();
+    }
+    f.globalAlpha = 1;
+    requestAnimationFrame(tickFx);
+  }
+
+  /* ---------- story ---------- */
+  var hint = document.getElementById("hint"), lines = document.getElementById("lines"),
+      ask = document.getElementById("ask"), done = document.getElementById("done");
+
+  function reveal() {
+    var r = c.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, reduce ? 16 : 70, 260, false);
+    hint.hidden = true;
+    lines.hidden = false;
+    var items = lines.querySelectorAll("li");
+    items.forEach(function (li, i) { setTimeout(function () { li.classList.add("show"); }, 500 + i * 1100); });
+    setTimeout(function () { ask.hidden = false; }, 500 + items.length * 1100);
+  }
+
+  var slide = document.getElementById("slide"), forgiven = false;
+  function paint() { slide.style.setProperty("--v", slide.value + "%"); }
+  slide.addEventListener("input", function () {
+    paint();
+    if (+slide.value >= 98) { slide.value = 100; paint(); slide.disabled = true; forgive(); }
+  });
+  function release() { if (!forgiven) { slide.value = 0; paint(); } }
+  slide.addEventListener("change", release);
+  slide.addEventListener("pointerup", release);
+
+  function forgive() {
+    if (forgiven) return;
+    forgiven = true;
+    ask.hidden = true; lines.hidden = true;
+    document.getElementById("title").textContent = "Thank you.";
+    done.hidden = false;
+    burst(FW / 2, FH * 0.9, reduce ? 20 : 120, 520, true);
+    var start = Date.now(), t = document.getElementById("timer");
+    setInterval(function () {
+      var s = Math.floor((Date.now() - start) / 1000), m = Math.floor(s / 60);
+      t.textContent = String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }, 1000);
+    document.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest("button")) return;
+      burst(e.clientX, e.clientY, 8, 140, true);
+    });
+  }
+
+  function init() { fit(); fitFx(); }
+  window.addEventListener("resize", init);
+  init();
+  requestAnimationFrame(drawHeart);
+  requestAnimationFrame(tickFx);
+})();
+</script>
 
 </body></html>
